@@ -200,6 +200,9 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);overflow:hidden
 .loc{font-size:9px;font-weight:700;padding:1px 7px;border-radius:999px;margin-right:2px}
 .loc-d{background:rgba(0,171,96,.14);color:var(--green)}
 .loc-e{background:rgba(245,184,46,.16);color:#F5B82E;text-shadow:0 1px 1px rgba(11,61,46,.22)}
+.cal-res-w{background:rgba(0,171,96,.14);color:var(--green)}
+.cal-res-d{background:rgba(245,184,46,.20);color:#B5820A}
+.cal-res-l{background:rgba(192,67,77,.12);color:#C0434D}
 .cal-res.todo{background:rgba(11,61,46,.05);color:var(--muted);font-weight:600}
 .hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:1000;background:var(--card);
   backdrop-filter:blur(12px);border:1px solid var(--cardline);border-radius:999px;padding:8px 16px;
@@ -520,6 +523,7 @@ function scoreBlock(m){
   const s=+m.sS,a=+m.sA,cls=s>a?'win':(s<a?'loss':'draw'),lab=s>a?'Victoire':(s<a?'Défaite':'Match nul');
   return '<div class="scorec scorec-'+cls+'"><span class="scl">'+lab+'</span><span class="scn">'+m.sS+' - '+m.sA+'</span></div>';
 }
+function resCls(m){const a=+m.sS,b=+m.sA;return a>b?'cal-res-w':(a<b?'cal-res-l':'cal-res-d');}
 function field(k,v,todo){return '<div class="field"><div class="k">'+k+'</div><div class="v'+(todo?' todo':'')+'">'+v+'</div></div>';}
 
 function showMatch(m){
@@ -569,7 +573,7 @@ function calendarHTML(){
   list.forEach(m=>{const p=(m.date||"").split("/");
     const dom=m.lieu==="Domicile";
     const loc='<span class="loc '+(dom?'loc-d':'loc-e')+'">'+(dom?'Domicile':'Extérieur')+'</span>';
-    const res=played(m)?'<span class="cal-res">'+m.sS+' - '+m.sA+'</span>':'<span class="cal-res todo">à venir</span>';
+    const res=played(m)?'<span class="cal-res '+resCls(m)+'">'+m.sS+' - '+m.sA+'</span>':'<span class="cal-res todo">à venir</span>';
     h+='<div class="cal-row" data-j="'+m.j+'"><div class="cal-date"><div class="d">'+p[0]+'</div><div class="m">'+MOIS[(+p[1])-1]+'</div></div>'+
       '<div class="cal-oppo"><div class="nm">Match '+m.j+' · '+m.adv+'</div><div class="hr">'+loc+' · '+fmtH(m.heure)+'</div></div>'+res+'</div>';});
   return h;
@@ -602,7 +606,7 @@ function showHome(){
   let body='<div class="section-lbl">Calendrier à domicile · '+list.length+' matchs</div>';
   list.forEach(m=>{const p=(m.date||"").split("/");
     const isNext=nextHome&&String(m.j)===String(nextHome.j);
-    const res=played(m)?'<span class="cal-res">'+m.sS+' - '+m.sA+'</span>':'<span class="cal-res todo">à venir</span>';
+    const res=played(m)?'<span class="cal-res '+resCls(m)+'">'+m.sS+' - '+m.sA+'</span>':'<span class="cal-res todo">à venir</span>';
     body+='<div class="cal-row'+(isNext?' cal-row-next':'')+'" data-j="'+m.j+'"><div class="cal-date"><div class="d">'+p[0]+'</div><div class="m">'+MOIS[(+p[1])-1]+'</div></div>'+
       '<div class="cal-oppo"><div class="nm">'+m.adv+(isNext?' <span class="nexttag">prochain</span>':'')+'</div><div class="hr">'+fmtH(m.heure)+' · RDV '+rdv(m.heure)+'</div></div>'+res+'</div>';});
   document.getElementById('panel-body').innerHTML=body;
